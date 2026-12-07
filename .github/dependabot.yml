@@ -9,41 +9,30 @@ updates:
     schedule:
       interval: 'weekly'
       day: 'monday'
+    # Wait 3 days after a release before proposing it, so a release that is
+    # pulled or compromised soon after publishing is never auto-merged.
+    # Security updates are not delayed.
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     groups:
-      # Group all production dependencies together
-      production:
-        dependency-type: 'production'
-        update-types:
-          - 'minor'
-          - 'patch'
-      # Group all dev dependencies together
-      development:
-        dependency-type: 'development'
-        update-types:
-          - 'minor'
-          - 'patch'
-      # Group testing tools
-      testing:
+      # Every minor and patch update arrives as one weekly PR, which the
+      # dependabot-auto-merge workflow merges once the checks on dev pass.
+      minor-and-patch:
         patterns:
-          - '@playwright/*'
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      # Vitest's packages declare exact-version peers on each other, so a new
+      # Vitest major must move them together in one PR.
+      vitest-major:
+        patterns:
           - 'vitest'
-          - '@vitest/browser-playwright'
-          - '@vue/test-utils'
-          - 'happy-dom'
-          - 'jsdom'
-      # Group build tools
-      build:
-        patterns:
-          - 'vite'
-          - '@vitejs/*'
-          - 'postcss'
-          - 'autoprefixer'
-      # Group Tailwind
-      tailwind:
-        patterns:
-          - 'tailwindcss'
-          - '@tailwindcss/*'
+          - '@vitest/*'
+        update-types:
+          - 'major'
+      # Any other major update gets its own PR, left open for review.
     commit-message:
       prefix: 'chore(deps)'
     labels:

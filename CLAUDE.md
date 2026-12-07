@@ -41,7 +41,9 @@ Three test tiers with separate configs:
 - **Browser tests** (`tests/browser/`): `vitest.browser.config.js`, real Chromium via Playwright
 - **E2E tests** (`tests/e2e/`): `playwright.config.js`, runs against dev server (auto-started locally)
 
-CI runs unit tests only. Browser and E2E tests are run locally by policy (to save CI compute) — run `pnpm ready` before opening a PR. Locally, E2E runs Chromium + Firefox + WebKit.
+CI runs lint, format, and unit tests, plus a production build that fails unless the service worker precaches `index.html`, the JS and CSS bundles, and the fonts. Browser and E2E tests are run locally by policy (to save CI compute) — run `pnpm ready` before opening a PR. Locally, E2E runs Chromium + Firefox + WebKit.
+
+Dependabot opens one weekly PR into `dev` for all minor and patch updates, and `.github/workflows/dependabot-auto-merge.yml` squash-merges it once the checks required on `dev` pass. Major updates arrive as separate PRs (Vitest's packages together) and are reviewed by hand.
 
 ## Styling
 

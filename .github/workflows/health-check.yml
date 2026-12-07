@@ -1,0 +1,72 @@
+name: Health check
+
+# Fails, and so emails the repo owner, when the site or its dependencies need a person.
+# GitHub emails a failed scheduled run to the user who last changed this file's schedule.
+on:
+  schedule:
+    # Every day: the production site is up.
+    - cron: '0 14 * * *'
+    # Thursdays: dependencies are safe and current. Runs 3 days after Dependabot's Monday PRs.
+    - cron: '30 14 * * 4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  site:
+    name: Production site is up
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check the page and its files load
+        run: bash .github/scripts/check-site.sh https://passwords.roga.dev
+
+  dependencies:
+    name: Dependencies are safe and build
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 14 * * 4'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Dependabot can't fix a vulnerable package buried deep in the tree; run /auditfix for those.
+      - name: Check for security advisories
+        run: pnpm audit
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check the service worker precaches the app
+        run: bash .github/scripts/check-precache.sh
+
+  dependabot:
+    name: No Dependabot PRs waiting
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 14 * * 4'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for Dependabot PRs open more than 3 days
+        run: bash .github/scripts/check-dependabot-prs.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

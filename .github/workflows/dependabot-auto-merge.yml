@@ -1,10 +1,11 @@
 name: Dependabot auto-merge
 
-# Turns on auto-merge for Dependabot's minor and patch PRs into dev. GitHub merges each one only
-# after the checks required on dev pass. Major updates stay open for a person to review.
+# Turns on auto-merge for Dependabot's minor and patch PRs into main. GitHub merges each one only
+# after the checks required on main pass, and Vercel then deploys it. Major updates stay open for a
+# person to review; the health check workflow emails the owner about them.
 on:
   pull_request:
-    branches: [dev]
+    branches: [main]
     types: [opened, reopened]
 
 permissions:

@@ -64,15 +64,5 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # A dependency change once left the service worker precaching only the icons, so the app
-      # would not load offline while the build and every test still passed. Fail unless the page,
-      # its JS and CSS bundles, and its fonts are all precached.
       - name: Check the service worker precaches the app
-        run: |
-          for pattern in 'url:"index\.html"' 'url:"assets/[^"]+\.js"' 'url:"assets/[^"]+\.css"' 'url:"fonts/[^"]+\.woff2"'; do
-            if ! grep -Eq "$pattern" dist/sw.js; then
-              echo "::error file=dist/sw.js::Service worker does not precache $pattern, so the app would not load offline."
-              exit 1
-            fi
-          done
-          echo "Unique precached URLs: $(grep -Eo 'url:"[^"]+"' dist/sw.js | sort -u | wc -l)"
+        run: bash .github/scripts/check-precache.sh

@@ -1,11 +1,9 @@
 version: 2
 updates:
+  # Updates go straight to main. Minor and patch PRs auto-merge once CI passes
+  # (.github/workflows/dependabot-auto-merge.yml) and Vercel deploys them.
   - package-ecosystem: 'npm'
     directory: '/'
-    # Target dev, not main: main only accepts PRs from dev (enforced by the
-    # guard-main-source workflow), so dep updates flow dev -> main like all
-    # other changes.
-    target-branch: 'dev'
     schedule:
       interval: 'weekly'
       day: 'monday'
@@ -16,8 +14,7 @@ updates:
       default-days: 3
     open-pull-requests-limit: 5
     groups:
-      # Every minor and patch update arrives as one weekly PR, which the
-      # dependabot-auto-merge workflow merges once the checks on dev pass.
+      # Every minor and patch update arrives as one weekly PR.
       minor-and-patch:
         patterns:
           - '*'
@@ -35,5 +32,22 @@ updates:
       # Any other major update gets its own PR, left open for review.
     commit-message:
       prefix: 'chore(deps)'
+    labels:
+      - 'dependencies'
+
+  # Keeps the actions the workflows use current.
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: 'ci(deps)'
     labels:
       - 'dependencies'

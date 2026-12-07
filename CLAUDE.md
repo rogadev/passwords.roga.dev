@@ -41,7 +41,11 @@ Three test tiers with separate configs:
 - **Browser tests** (`tests/browser/`): `vitest.browser.config.js`, real Chromium via Playwright
 - **E2E tests** (`tests/e2e/`): `playwright.config.js`, runs against dev server (auto-started locally)
 
-CI runs unit tests only. Browser and E2E tests are run locally by policy (to save CI compute) — run `pnpm ready` before opening a PR. Locally, E2E runs Chromium + Firefox + WebKit.
+CI runs lint, format, and unit tests, plus a production build that fails unless the service worker precaches `index.html`, the JS and CSS bundles, and the fonts. Browser and E2E tests are run locally by policy (to save CI compute) — run `pnpm ready` before opening a PR. Locally, E2E runs Chromium + Firefox + WebKit.
+
+The site maintains itself: Dependabot opens weekly PRs into `main`, `.github/workflows/dependabot-auto-merge.yml` squash-merges the patch and minor ones once the checks required on `main` pass, and Vercel deploys them. Major updates arrive as separate PRs (Vitest's packages together) and are reviewed by hand. `.github/workflows/health-check.yml` fails, which emails the owner, when the site is down, `pnpm audit` finds an advisory, the build breaks, or a Dependabot PR has waited more than 3 days. See `.github/CI_CD.md`.
+
+Because Dependabot merges into `main` directly, `dev` falls behind. Merge `main` into `dev` before starting any work.
 
 ## Styling
 

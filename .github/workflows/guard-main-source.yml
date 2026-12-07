@@ -1,8 +1,9 @@
 name: Guard main source branch
 
-# Enforces the branching policy: only the `dev` branch may open a PR into
-# `main`. GitHub branch protection cannot natively restrict a PR's source
-# branch, so this runs as a required status check on every PR targeting main.
+# Enforces the branching policy: only the `dev` branch, or Dependabot's
+# dependency updates, may open a PR into `main`. GitHub branch protection
+# cannot natively restrict a PR's source branch, so this runs as a required
+# status check on every PR targeting main.
 
 on:
   pull_request:
@@ -13,15 +14,20 @@ jobs:
     name: Verify PR source is dev
     runs-on: ubuntu-latest
     steps:
-      - name: Ensure PR originates from dev
+      - name: Ensure PR originates from dev or Dependabot
         env:
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           THIS_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           if [ "$HEAD_REPO" != "$THIS_REPO" ]; then
             echo "::error::PRs into 'main' must originate from this repository (got '$HEAD_REPO')."
             exit 1
+          fi
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ] && [[ "$HEAD_REF" == dependabot/* ]]; then
+            echo "PR is a Dependabot update from '$THIS_REPO:$HEAD_REF'. OK."
+            exit 0
           fi
           if [ "$HEAD_REF" != "dev" ]; then
             echo "::error::PRs into 'main' must come from 'dev' (got '$HEAD_REF')."

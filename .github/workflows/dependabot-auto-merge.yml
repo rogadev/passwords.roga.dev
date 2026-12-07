@@ -1,8 +1,8 @@
 name: Dependabot auto-merge
 
-# Turns on auto-merge for Dependabot's minor and patch PRs into main. GitHub merges each one only
+# Turns on auto-merge for Dependabot's npm minor and patch PRs into main. GitHub merges each one only
 # after the checks required on main pass, and Vercel then deploys it. Major updates stay open for a
-# person to review; the health check workflow emails the owner about them.
+# person to review, as do GitHub Actions updates; the health check workflow emails the owner about them.
 on:
   pull_request:
     branches: [main]
@@ -26,7 +26,11 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Enable auto-merge
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        # Allowlist, so an unknown or missing update type stays open for a person.
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+           steps.metadata.outputs.update-type == 'version-update:semver-minor')
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

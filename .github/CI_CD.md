@@ -44,7 +44,7 @@ Dependabot opens pull requests into `main` every Monday, waiting 3 days after ea
 - Major npm updates arrive as separate pull requests (Vitest's packages together, because they require matching versions).
 - Security updates arrive whenever an advisory is published, without the 3-day wait.
 
-The auto-merge workflow turns on auto-merge for every Dependabot pull request that isn't a major update. GitHub squash-merges it once the required checks pass, and Vercel deploys it. Major updates stay open for review.
+The auto-merge workflow turns on auto-merge only for npm updates that Dependabot marks as patch or minor. GitHub squash-merges each one once the required checks pass, and Vercel deploys it. Major updates, GitHub Actions updates, and any update whose type can't be read stay open for review.
 
 ### Health Check Workflow
 

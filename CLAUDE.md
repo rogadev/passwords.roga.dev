@@ -22,6 +22,8 @@ pnpm ready            # Full pre-PR gate: unit + browser + E2E tests, then build
 
 Run a single test file: `pnpm vitest run tests/unit/urlParams.test.js`
 
+Use Node.js 26 locally. `engines.node` in `package.json` pins it to `26.x`, which Vercel builds with and CI runs; Vitest 5 and jsdom 31 do not run on Node 20.
+
 ## Architecture
 
 - **State management**: Reactive store via `src/stores/settingsStore.js` (Vue `reactive()` composable, not Vuex/Pinia). Single source of truth consumed by all components via `useSettings()`. All mutators (`updateSetting()`, `toggleSetting()`, `setSettings()`) enforce a cross-field invariant via `enforceInvariants()` — it auto-disables `ruleNoLeadingSpecial` when both letter sets are excluded. Always mutate settings through these mutators (never `Object.assign` onto the reactive object) so the invariant holds.

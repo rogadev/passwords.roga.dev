@@ -4,5 +4,5 @@ coverage
 node_modules
 .claude
 pnpm-lock.yaml
-tests/browser/__screenshots__
+.vitest
 *.min.*

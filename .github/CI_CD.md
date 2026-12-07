@@ -52,11 +52,11 @@ The auto-merge workflow turns on auto-merge only for npm updates that Dependabot
 
 GitHub emails a failed scheduled run to the user who last changed the workflow's schedule. Each job fails, and so sends that email, when something needs a person:
 
-| Job                             | Runs      | Fails when                                                                                                                                                       |
-| ------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production site is up           | Daily     | The page, its JS or CSS, the service worker, or the manifest doesn't load from passwords.roga.dev (`.github/scripts/check-site.sh`)                              |
-| Dependencies are safe and build | Thursdays | `pnpm audit` reports an advisory, a unit test fails, or the build or precache check fails                                                                        |
-| No Dependabot PRs waiting       | Thursdays | A Dependabot pull request has been open more than 3 days: a major update to review, or an update whose checks failed (`.github/scripts/check-dependabot-prs.sh`) |
+| Job                             | Runs      | Fails when                                                                                                                                                                                                                                    |
+| ------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production site is up           | Daily     | The page, its JS or CSS, the service worker, or the manifest doesn't load from passwords.roga.dev (`.github/scripts/check-site.sh`), or Vercel hasn't deployed the latest commit on `main` within 3 hours (`.github/scripts/check-deploy.sh`) |
+| Dependencies are safe and build | Thursdays | `pnpm audit` reports an advisory, a unit test fails, or the build or precache check fails                                                                                                                                                     |
+| No Dependabot PRs waiting       | Thursdays | A Dependabot pull request has been open more than 3 days: a major update to review, or an update whose checks failed (`.github/scripts/check-dependabot-prs.sh`)                                                                              |
 
 Run it on demand from the Actions tab (**Health check** → **Run workflow**) to check everything at once.
 

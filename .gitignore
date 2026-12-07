@@ -13,10 +13,9 @@ dist-ssr
 *.local
 
 # Test artifacts
-tests/browser/__screenshots__/
+.vitest/
 test-results/
 playwright-report/
-.vitest-attachments/
 
 # Editor directories and files
 .vscode/*

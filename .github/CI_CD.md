@@ -21,7 +21,7 @@ Deployment is handled automatically by Vercel.
 
 This workflow runs on every push to main/dev branches and on all pull requests. It:
 
-- Sets up Node.js and pnpm
+- Sets up Node.js 26 (the version Vercel builds with, set by `engines.node` in `package.json`) and pnpm
 - Installs dependencies
 - Runs unit tests with Vitest (jsdom)
 

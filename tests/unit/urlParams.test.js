@@ -15,16 +15,13 @@ describe('urlParams', () => {
     window.location = new URL('http://localhost:8080/')
 
     // Mock window.history.replaceState
-    window.history = {
-      ...window.history,
-      replaceState: vi.fn(),
-    }
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {})
   })
 
   afterEach(() => {
     // Restore original location after tests
     window.location = originalLocation
-    vi.clearAllMocks()
+    vi.restoreAllMocks()
   })
 
   it('should return default settings when no URL parameters exist', () => {

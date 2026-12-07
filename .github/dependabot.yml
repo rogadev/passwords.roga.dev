@@ -28,6 +28,7 @@ updates:
         patterns:
           - '@playwright/*'
           - 'vitest'
+          - '@vitest/browser-playwright'
           - '@vue/test-utils'
           - 'happy-dom'
           - 'jsdom'
